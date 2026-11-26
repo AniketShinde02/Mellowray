@@ -1,0 +1,39 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Release binaries & local developer certificates (uploaded via GitHub Releases)
+/dist/*.exe
+/dist/*.cer
+/dist/*.zip
+
+# Logs & temporary files
+*.log
+*.log.old
+*.tmp
+*.bak
+
+# Internal prompts, agent guardrails & raw asset packs (keep repo clean for public)
+*Prompt*.md
+*_prompt.md
+*_spec.md
+Mellowray_Transparent_PNG_Logo_Pack.zip
+ARCHITECTURE.md
+CONSTRAINTS.md
+HANDOVER.md
+docs/FINAL_HANDOVER.md
+docs/PROJECT_AUDIT.md
+docs/TARGETED_REPAIR_AUDIT.md
+
+# IDE / OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Legacy / unused PrismShield & old custom setup assets
+assets/prismshield*
+assets/mellowray_setup*
+assets/brand/prismshield*
+assets/logo/prismshield*

@@ -1,0 +1,30 @@
+1 ICON "mellowray.ico"
+1 24 "mellowray.manifest"
+
+1 VERSIONINFO
+FILEVERSION 0,3,0,0
+PRODUCTVERSION 0,3,0,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Aniket Shinde"
+            VALUE "FileDescription", "Mellowray — Display Comfort for Windows"
+            VALUE "FileVersion", "0.3.0.0"
+            VALUE "InternalName", "Mellowray"
+            VALUE "OriginalFilename", "Mellowray.exe"
+            VALUE "ProductName", "Mellowray"
+            VALUE "ProductVersion", "0.3.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

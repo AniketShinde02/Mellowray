@@ -1,0 +1,56 @@
+[package]
+name = "mellowray"
+version = "0.3.0"
+edition = "2021"
+authors = ["Aniket Shinde"]
+description = "Mellowray - Display Comfort for Windows"
+license = "MIT"
+
+[features]
+default = []
+embed-payload = []
+
+[[bin]]
+name = "mellowray"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "glow"] }
+egui = "0.37"
+egui-elegance = "0.21"
+egui-pop-phosphor = { version = "0.15", features = ["regular", "fill"] }
+tray-icon = "0.27"
+global-hotkey = "0.10"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+directories = "5.0"
+winreg = "0.52"
+image = { version = "0.25", default-features = false, features = ["png", "ico"] }
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "0.58"
+features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Devices_Display",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+    "Win32_System_Threading",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Pipes",
+    "Win32_System_IO",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_UI_Controls",
+]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "unwind"
+strip = true
