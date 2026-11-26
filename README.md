@@ -158,8 +158,10 @@ Once published to `winget-pkgs`:
 winget install AniketShinde.Mellowray
 ```
 
-### Option B: Windows Installer (`Mellowray-Setup.exe`)
-Download `Mellowray-Setup.exe` from the [GitHub Releases](https://github.com/AniketShinde02/Mellowray/releases) page and run it:
+### Option B: Windows Installer (x64 & ARM64)
+Download the installer for your PC from [GitHub Releases](https://github.com/AniketShinde02/Mellowray/releases):
+- **`Mellowray-Setup-x64.exe`** — Standard 64-bit Windows 10 / 11 (Intel & AMD PCs).
+- **`Mellowray-Setup-arm64.exe`** — Native Windows 11 on ARM64 (Snapdragon X / Surface Pro X).
 - Installs cleanly to `C:\Program Files\Mellowray\`.
 - Includes License Agreement, Destination, Additional Tasks, Progress, and Finish pages.
 - Creates Start Menu and optional Desktop shortcuts.

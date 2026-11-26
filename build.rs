@@ -14,8 +14,16 @@ fn main() {
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR missing"));
     let windres = find_windres().expect("llvm-windres not found in PATH");
 
+    let windres_target = match env::var("CARGO_CFG_TARGET_ARCH").as_deref() {
+        Ok("x86_64") => "--target=pe-x86-64",
+        Ok("aarch64") => "--target=aarch64-w64-mingw32",
+        Ok("x86") => "--target=pe-i386",
+        other => panic!("Unsupported target arch for windres: {other:?}"),
+    };
+
     compile_rc(
         &windres,
+        windres_target,
         "assets/mellowray.rc",
         &out_dir.join("mellowray_res.o"),
         "mellowray",
@@ -31,10 +39,10 @@ fn find_windres() -> Option<String> {
     None
 }
 
-fn compile_rc(windres: &str, rc_path: &str, out_obj: &Path, bin_name: &str) {
+fn compile_rc(windres: &str, windres_target: &str, rc_path: &str, out_obj: &Path, bin_name: &str) {
     let status = Command::new(windres)
         .args([
-            "--target=pe-x86-64",
+            windres_target,
             "-O",
             "coff",
             "-i",

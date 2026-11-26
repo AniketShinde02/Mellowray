@@ -30,6 +30,9 @@ Version `0.3.0` executes the complete brand migration from PrismShield to **Mell
     5. **Installing & Cancel Handling**: Native progress indicator, cancellation confirmation prompt, and automatic rollback (`StatusRollback`).
 - **Registered Windows Uninstaller**:
   - Automatically registers in Windows Apps & Features (`Mellowray`) with native Inno Setup `unins000.exe` clean removal.
+- **Multi-Architecture Windows Support (`x64` + `ARM64`)**:
+  - Added native ARM64 (`aarch64-pc-windows-gnullvm`) cross-compilation and resource linking support in `build.rs` and `.cargo/config.toml`.
+  - Release pipeline now produces both `Mellowray-Setup-x64.exe` and `Mellowray-Setup-arm64.exe`, both Authenticode-signed and wired into the `winget` installer manifest.
 - **Windows Package Manager (`winget-pkgs`) Manifests**:
   - Generated and validated v1.6.0 manifests under `dist/winget/` (`AniketShinde.Mellowray`) for submission to `microsoft/winget-pkgs`.
 - **In-App Update Checker**:

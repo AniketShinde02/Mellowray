@@ -5,6 +5,9 @@
 #define MyAppVersion "0.3.0"
 #define MyAppPublisher "Aniket Shinde"
 #define MyAppExeName "Mellowray.exe"
+#ifndef TargetArch
+  #define TargetArch "x64"
+#endif
 
 [Setup]
 AppId={{B52824C2-F6B2-4A7B-9CE1-6D99C67A3105}
@@ -17,7 +20,15 @@ DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
 OutputDir=..\dist
-OutputBaseFilename=Mellowray-Setup
+#if TargetArch == "arm64"
+OutputBaseFilename=Mellowray-Setup-arm64
+ArchitecturesAllowed=arm64
+ArchitecturesInstallIn64BitMode=arm64
+#else
+OutputBaseFilename=Mellowray-Setup-x64
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+#endif
 SetupIconFile=..\assets\mellowray.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/max
@@ -27,7 +38,6 @@ UsedUserAreasWarning=no
 PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=commandline
 DisableWelcomePage=no
-ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 RestartApplications=no
 WizardSmallImageFile=..\assets\brand\mellowray-icon.png
@@ -59,7 +69,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "startup"; Description: "Start Mellowray when I sign in to Windows"; GroupDescription: "Startup:"; Flags: unchecked
 
 [Files]
+#if TargetArch == "arm64"
+Source: "..\target\aarch64-pc-windows-gnullvm\release\mellowray.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion
+#else
 Source: "..\target\release\mellowray.exe"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion
+#endif
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]

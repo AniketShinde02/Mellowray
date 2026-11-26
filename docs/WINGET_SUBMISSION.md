@@ -7,13 +7,15 @@ The official manifest files have been generated, pre-filled, and verified with `
 - `dist/winget/AniketShinde.Mellowray.installer.yaml` (Installer Manifest, SHA-256 + Inno Setup GUID)
 - `dist/winget/AniketShinde.Mellowray.locale.en-US.yaml` (Metadata & Localization)
 
-## Step 1: Upload Mellowray-Setup.exe to GitHub Releases
-Microsoft's automated validation bot downloads the binary from a public HTTPS URL.
-1. Create a release tag `v0.3.0` on your repository.
-2. Upload `dist\Mellowray-Setup.exe`.
-3. Ensure the direct download URL matches:
-   `https://github.com/<your-username>/mellowray/releases/download/v0.3.0/Mellowray-Setup.exe`
-   *(If your GitHub username/org is different, update `InstallerUrl` in `AniketShinde.Mellowray.installer.yaml`)*.
+## Step 1: Upload Installers to GitHub Releases
+Microsoft's automated validation bot downloads the binaries from public HTTPS URLs.
+1. Create a release tag `v0.3.0` on `AniketShinde02/Mellowray`.
+2. Upload both installers from `dist\`:
+   - `Mellowray-Setup-x64.exe` (64-bit Intel/AMD Windows 10/11)
+   - `Mellowray-Setup-arm64.exe` (native Windows 11 ARM64)
+3. Ensure the direct download URLs match:
+   - `https://github.com/AniketShinde02/Mellowray/releases/download/v0.3.0/Mellowray-Setup-x64.exe`
+   - `https://github.com/AniketShinde02/Mellowray/releases/download/v0.3.0/Mellowray-Setup-arm64.exe`
 
 ## Step 2: Submit PR to microsoft/winget-pkgs
 1. Fork https://github.com/microsoft/winget-pkgs on GitHub.
