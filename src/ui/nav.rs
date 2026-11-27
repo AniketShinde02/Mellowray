@@ -30,6 +30,7 @@ pub fn render_nav_rail(
     master_enabled: bool,
     auto_paused_for: Option<&str>,
     monitors: &[MonitorInfo],
+    update_available: bool,
 ) {
     // Brand Header
     ui.horizontal(|ui| {
@@ -99,12 +100,18 @@ pub fn render_nav_rail(
     );
     ui.add_space(10.0);
 
+    let settings_title = if update_available {
+        "Settings • 1"
+    } else {
+        "Settings"
+    };
+
     for (route, icon_r, icon_f, label) in [
         (
             NavRoute::Settings,
             ph::GEAR_SIX,
             ph_fill::GEAR_SIX,
-            "Settings",
+            settings_title,
         ),
         (
             NavRoute::Diagnostics,

@@ -172,6 +172,11 @@ impl MellowrayApp {
                 .send_viewport_cmd(ViewportCommand::Visible(false));
         }
 
+        let mut settings_state = SettingsViewState::default();
+        if !qa_mode {
+            settings_state.updater.check_for_updates();
+        }
+
         Self {
             config,
             worker,
@@ -199,7 +204,7 @@ impl MellowrayApp {
             displays_state: DisplaysViewState::default(),
             presets_state: PresetsViewState::default(),
             profiles_state: ProfilesViewState::default(),
-            settings_state: SettingsViewState::default(),
+            settings_state,
             diagnostics_state: DiagnosticsViewState::default(),
             worker_last_heartbeat: None,
             qa_runner: screenshot_dir.map(QaScreenshotRunner::new),
@@ -435,6 +440,10 @@ impl eframe::App for MellowrayApp {
                     .inner_margin(Margin::symmetric(10, 14)),
             )
             .show(ui, |ui| {
+                let update_available = matches!(
+                    self.settings_state.updater.state(),
+                    crate::persistence::UpdateState::UpdateAvailable { .. }
+                );
                 render_nav_rail(
                     ui,
                     &p,
@@ -448,6 +457,7 @@ impl eframe::App for MellowrayApp {
                     self.config.master_enabled,
                     self.auto_paused_for.as_deref(),
                     &self.monitors,
+                    update_available,
                 );
             });
 

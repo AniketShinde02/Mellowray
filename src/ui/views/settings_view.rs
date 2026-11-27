@@ -21,6 +21,7 @@ pub struct SettingsViewState {
     pub cached_startup_status: Option<StartupStatus>,
     pub uninstall_confirm_open: bool,
     pub updater: Updater,
+    pub update_notified: bool,
 }
 
 pub enum SettingsAction {

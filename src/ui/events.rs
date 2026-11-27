@@ -150,6 +150,20 @@ impl MellowrayApp {
                 }
             }
         }
+
+        // 5. Poll background in-app updater
+        self.settings_state.updater.poll();
+        if !self.settings_state.update_notified {
+            if let crate::persistence::UpdateState::UpdateAvailable { version, .. } =
+                self.settings_state.updater.state()
+            {
+                self.settings_state.update_notified = true;
+                Toast::new(format!("Mellowray v{version} is available"))
+                    .tone(BadgeTone::Info)
+                    .description("Open Settings → About to download & install.")
+                    .show(ctx);
+            }
+        }
     }
 
     pub(crate) fn step_active_session_clock(&mut self) {
