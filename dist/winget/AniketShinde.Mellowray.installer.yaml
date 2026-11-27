@@ -13,11 +13,11 @@ ReleaseDate: 2026-11-26
 Installers:
   - Architecture: x64
     InstallerUrl: https://github.com/AniketShinde02/Mellowray/releases/download/v0.3.0/Mellowray-Setup-x64.exe
-    InstallerSha256: 3641AEC99B42C5F001A088B209DC94503FF1DBC7CA7EE0B17346760246DFD667
+    InstallerSha256: A5D26109BF443211F8E80F520EC172180D079BD5DE77F6C56E0B0E3255379C27
     ProductCode: '{B52824C2-F6B2-4A7B-9CE1-6D99C67A3105}_is1'
   - Architecture: arm64
     InstallerUrl: https://github.com/AniketShinde02/Mellowray/releases/download/v0.3.0/Mellowray-Setup-arm64.exe
-    InstallerSha256: DBF51DA88D5D3C5AF468A6F62588AC186A53665A583F02087E57573873F476DA
+    InstallerSha256: D137ADEB150165E966284A0461BCE7E9C055D20575AECFECDFB0DF2D18AC4C9D
     ProductCode: '{B52824C2-F6B2-4A7B-9CE1-6D99C67A3105}_is1'
 ManifestType: installer
 ManifestVersion: 1.6.0
