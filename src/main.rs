@@ -52,7 +52,7 @@ fn main() -> eframe::Result<()> {
     // otherwise enforce single instance and wake existing window via local named pipe.
     let _instance_mutex = if screenshot_dir.is_none() {
         unsafe {
-            let mutex = CreateMutexW(None, true, w!("Local\\\\Mellowray_SingleInstance_Mutex"));
+            let mutex = CreateMutexW(None, true, w!(r"Local\Mellowray_SingleInstance_Mutex"));
             if mutex.is_ok() && GetLastError() == ERROR_ALREADY_EXISTS {
                 let _ = signal_existing_instance_focus();
                 return Ok(());

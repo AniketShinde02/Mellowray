@@ -64,6 +64,15 @@ begin
   Confirm := True;
 end;
 
+function InitializeUninstall(): Boolean;
+var
+  ErrorCode: Integer;
+begin
+  // Terminate any running Mellowray instance prior to uninstallation
+  Exec('taskkill.exe', '/F /IM {#MyAppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ErrorCode);
+  Result := True;
+end;
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "startup"; Description: "Start Mellowray when I sign in to Windows"; GroupDescription: "Startup:"; Flags: unchecked

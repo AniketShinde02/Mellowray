@@ -6,7 +6,7 @@ use elegance::{
 };
 
 use crate::model::{AppConfig, HotkeyConfig, ThemeMode};
-use crate::persistence::get_config_path;
+use crate::persistence::{get_config_path, UpdateState, Updater};
 use crate::tray::{validate_hotkey_pair, HotkeyRegistrationStatus};
 use crate::ui::theme::{ph_char, phosphor_glyph};
 use crate::win32::{query_startup_status, StartupStatus};
@@ -20,7 +20,7 @@ pub struct SettingsViewState {
     pub startup_error: Option<String>,
     pub cached_startup_status: Option<StartupStatus>,
     pub uninstall_confirm_open: bool,
-    pub update_status: Option<String>,
+    pub updater: Updater,
 }
 
 pub enum SettingsAction {
@@ -35,6 +35,9 @@ pub enum SettingsAction {
     OpenNightLight,
     LaunchUninstaller,
     GoToDiagnostics,
+    CheckForUpdates,
+    DownloadUpdate(String),
+    InstallUpdate(String),
 }
 
 pub fn render_settings_view(
@@ -445,21 +448,101 @@ fn render_about_tab(
                 .color(p.text),
         );
         ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            if ui
-                .add(
-                    Button::icon_text(ph_char(ph::ARROWS_CLOCKWISE), "Check for Updates")
-                        .accent(Accent::Green)
-                        .size(ButtonSize::Small),
-                )
-                .clicked()
-            {
-                state.update_status = Some("Mellowray v0.3.0 is the latest version. No updates needed.".to_string());
+        state.updater.poll();
+        match state.updater.state().clone() {
+            UpdateState::Idle => {
+                if ui
+                    .add(
+                        Button::icon_text(ph_char(ph::ARROWS_CLOCKWISE), "Check for Updates")
+                            .accent(Accent::Green)
+                            .size(ButtonSize::Small),
+                    )
+                    .clicked()
+                {
+                    *action = SettingsAction::CheckForUpdates;
+                }
             }
-            if let Some(status) = &state.update_status {
-                ui.label(RichText::new(status).size(12.0).color(p.green));
+            UpdateState::Checking => {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(RichText::new("Checking GitHub for latest release...").size(12.0).color(p.text_muted));
+                });
             }
-        });
+            UpdateState::UpToDate(msg) => {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(&msg).size(12.0).color(p.green));
+                    if ui
+                        .add(
+                            Button::icon_text(ph_char(ph::ARROWS_CLOCKWISE), "Check Again")
+                                .size(ButtonSize::Small),
+                        )
+                        .clicked()
+                    {
+                        *action = SettingsAction::CheckForUpdates;
+                    }
+                });
+            }
+            UpdateState::UpdateAvailable { version, download_url } => {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new(format!("New version v{version} is available!"))
+                            .size(12.5)
+                            .strong()
+                            .color(p.green),
+                    );
+                    if ui
+                        .add(
+                            Button::icon_text(ph_char(ph::DOWNLOAD_SIMPLE), "Download & Install")
+                                .accent(Accent::Green)
+                                .size(ButtonSize::Small),
+                        )
+                        .clicked()
+                    {
+                        *action = SettingsAction::DownloadUpdate(download_url);
+                    }
+                });
+            }
+            UpdateState::Downloading { .. } => {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(RichText::new("Downloading update in background...").size(12.0).color(p.text));
+                });
+            }
+            UpdateState::ReadyToInstall { installer_path } => {
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new("Update downloaded and verified!")
+                            .size(12.5)
+                            .strong()
+                            .color(p.green),
+                    );
+                    if ui
+                        .add(
+                            Button::icon_text(ph_char(ph::ARROWS_CLOCKWISE), "Restart & Install Now")
+                                .accent(Accent::Green)
+                                .size(ButtonSize::Small),
+                        )
+                        .clicked()
+                    {
+                        *action = SettingsAction::InstallUpdate(installer_path);
+                    }
+                });
+            }
+            UpdateState::Error(err) => {
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(format!("Update check failed: {err}")).size(12.0).color(p.red));
+                    if ui
+                        .add(
+                            Button::icon_text(ph_char(ph::ARROWS_CLOCKWISE), "Retry")
+                                .size(ButtonSize::Small),
+                        )
+                        .clicked()
+                    {
+                        *action = SettingsAction::CheckForUpdates;
+                    }
+                });
+            }
+        }
 
         ui.add_space(10.0);
         ui.separator();

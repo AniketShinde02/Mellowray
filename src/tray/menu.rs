@@ -1,3 +1,5 @@
+use std::sync::mpsc::{channel, Receiver};
+use std::sync::Arc;
 use tray_icon::menu::{
     CheckMenuItem, Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem, Submenu,
 };
@@ -26,6 +28,8 @@ pub struct TrayManager {
     menu_quit_id: MenuId,
     pause_item: Option<MenuItem>,
     profile_items: Vec<(String, CheckMenuItem)>,
+    tray_rx: Receiver<TrayIconEvent>,
+    menu_rx: Receiver<MenuEvent>,
     pub init_error: Option<String>,
 }
 
@@ -48,13 +52,13 @@ impl TrayManager {
         let settings_item = MenuItem::new("Settings", true, None);
         let quit_item = MenuItem::new("Quit Mellowray & Restore Displays", true, None);
 
-        let profiles_sub = Submenu::new("Switch Profile", true);
         let mut profile_items = Vec::new();
-        for p in profiles {
-            let checked = p.id == active_profile_id;
-            let item = CheckMenuItem::new(&p.name, true, checked, None);
-            let _ = profiles_sub.append(&item);
-            profile_items.push((p.id.clone(), item));
+        let profiles_sub = Submenu::new("Switch Profile", true);
+        for prof in profiles {
+            let checked = prof.id == active_profile_id;
+            let check_item = CheckMenuItem::new(&prof.name, true, checked, None);
+            let _ = profiles_sub.append(&check_item);
+            profile_items.push((prof.id.clone(), check_item));
         }
 
         let _ = menu.append(&open_item);
@@ -69,14 +73,21 @@ impl TrayManager {
         let icon_res = Icon::from_rgba(generate_prism_icon_rgba(32), 32, 32);
         let mut init_error = None;
 
+        let (tray_tx, tray_rx) = channel::<TrayIconEvent>();
+        let (menu_tx, menu_rx) = channel::<MenuEvent>();
+
         let tray_icon = match icon_res {
             Ok(icon) => {
                 let wake1 = wake_ui.clone();
-                TrayIconEvent::set_event_handler(Some(move |_| {
+                let t_tx = tray_tx;
+                TrayIconEvent::set_event_handler(Some(move |ev| {
+                    let _ = t_tx.send(ev);
                     wake1();
                 }));
                 let wake2 = wake_ui;
-                MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |_| {
+                let m_tx = menu_tx;
+                MenuEvent::set_event_handler(Some(Arc::new(move |ev| {
+                    let _ = m_tx.send(ev);
                     wake2();
                 })));
 
@@ -110,6 +121,8 @@ impl TrayManager {
             menu_quit_id: quit_item.id().clone(),
             pause_item: Some(pause_item),
             profile_items,
+            tray_rx,
+            menu_rx,
             init_error,
         }
     }
@@ -133,7 +146,7 @@ impl TrayManager {
     pub fn poll_actions(&self) -> Vec<TrayAction> {
         let mut actions = Vec::new();
 
-        while let Ok(ev) = TrayIconEvent::receiver().try_recv() {
+        while let Ok(ev) = self.tray_rx.try_recv() {
             match ev {
                 TrayIconEvent::Click {
                     button: MouseButton::Left,
@@ -149,7 +162,7 @@ impl TrayManager {
             }
         }
 
-        while let Ok(ev) = MenuEvent::receiver().try_recv() {
+        while let Ok(ev) = self.menu_rx.try_recv() {
             if ev.id == self.menu_open_id {
                 actions.push(TrayAction::OpenWindow);
             } else if ev.id == self.menu_pause_id {

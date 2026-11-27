@@ -16,7 +16,9 @@ use crate::engine::worker::{
     spawn_display_worker_with_wakeup, DiagnosticLogEntry, DisplayCommand, DisplayEvent,
     DisplayWorkerHandle,
 };
-use crate::model::{builtin_presets, AppConfig, MonitorId, MonitorInfo, PresetDef, ThemeMode};
+use crate::model::{
+    builtin_presets, AppConfig, MonitorFilterConfig, MonitorId, MonitorInfo, PresetDef, ThemeMode,
+};
 use crate::persistence::{load_config, save_config, LoadNotice};
 use crate::tray::{HotkeyAction, HotkeyService, TrayAction, TrayManager};
 use crate::ui::components::nav_rail_button;
@@ -359,8 +361,18 @@ impl MellowrayApp {
         // Ensure every known monitor has an entry in the active profile so LinkMode behaves seamlessly.
         let active_id = self.config.active_profile_id.clone();
         if let Some(prof) = self.config.profiles.iter_mut().find(|p| p.id == active_id) {
+            let default_preset_id = match active_id.as_str() {
+                "coding_night" => "cool_slate",
+                "reading_mode" => "classic_paper",
+                _ => "daylight_shield",
+            };
             for m in &self.monitors {
-                prof.per_monitor.entry(m.id.clone()).or_default();
+                prof.per_monitor
+                    .entry(m.id.clone())
+                    .or_insert_with(|| MonitorFilterConfig {
+                        preset_id: default_preset_id.to_string(),
+                        ..Default::default()
+                    });
             }
             let targets = prof.per_monitor.clone();
             if self.config.master_enabled {
@@ -445,6 +457,24 @@ impl MellowrayApp {
         ctx.send_viewport_cmd(ViewportCommand::Visible(true));
         ctx.send_viewport_cmd(ViewportCommand::Minimized(false));
         ctx.send_viewport_cmd(ViewportCommand::Focus);
+
+        // Win32 fallback: Directly tell Windows to restore and bring window to front
+        #[cfg(target_os = "windows")]
+        unsafe {
+            use windows::core::w;
+            use windows::Win32::UI::WindowsAndMessaging::{
+                FindWindowW, SetForegroundWindow, ShowWindow, SW_RESTORE, SW_SHOW,
+            };
+            let title = w!("Mellowray — Display Comfort for Windows");
+            if let Ok(hwnd) = FindWindowW(None, title) {
+                if !hwnd.0.is_null() {
+                    let _ = ShowWindow(hwnd, SW_RESTORE);
+                    let _ = ShowWindow(hwnd, SW_SHOW);
+                    let _ = SetForegroundWindow(hwnd);
+                }
+            }
+        }
+
         ctx.request_repaint();
     }
 
@@ -753,9 +783,14 @@ impl eframe::App for MellowrayApp {
             }
         }
 
-        // Low-frequency repaint when window is visible so clock/session duration stays alive without CPU burn.
-        if self.window_visible && self.qa_runner.is_none() {
-            ctx.request_repaint_after(Duration::from_secs(5));
+        // Low-frequency repaint so background events (tray clicks, named-pipe activations, clock) are processed smoothly.
+        if self.qa_runner.is_none() {
+            let interval = if self.window_visible {
+                Duration::from_secs(5)
+            } else {
+                Duration::from_millis(250)
+            };
+            ctx.request_repaint_after(interval);
         }
 
         self.step_qa_runner(ctx);
@@ -1045,6 +1080,17 @@ impl eframe::App for MellowrayApp {
                                     }
                                     SettingsAction::GoToDiagnostics => {
                                         self.route = NavRoute::Diagnostics;
+                                    }
+                                    SettingsAction::CheckForUpdates => {
+                                        self.settings_state.updater.check_for_updates();
+                                    }
+                                    SettingsAction::DownloadUpdate(url) => {
+                                        self.settings_state.updater.download_and_install(url);
+                                    }
+                                    SettingsAction::InstallUpdate(path) => {
+                                        crate::persistence::Updater::launch_installer_and_exit(
+                                            &path,
+                                        );
                                     }
                                 }
                             }
