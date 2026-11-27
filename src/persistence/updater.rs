@@ -2,7 +2,7 @@ use std::process::Command;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::thread;
 
-pub const CURRENT_VERSION: &str = "0.3.0";
+pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const REPO_OWNER: &str = "AniketShinde02";
 pub const REPO_NAME: &str = "Mellowray";
 
@@ -72,7 +72,12 @@ impl Updater {
                 let script = format!(
                     r#"[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12;
                     try {{
-                        $resp = Invoke-RestMethod -Uri "https://api.github.com/repos/{}/{}/releases/latest" -Headers @{{ "User-Agent" = "Mellowray-Updater" }} -TimeoutSec 10;
+                        $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/{}/{}/releases" -Headers @{{ "User-Agent" = "Mellowray-Updater" }} -TimeoutSec 10;
+                        $resp = $releases | Where-Object {{ -not $_.draft }} | Select-Object -First 1;
+                        if (-not $resp) {{
+                            Write-Output "ERROR|No published releases found";
+                            return;
+                        }}
                         $tag = $resp.tag_name.TrimStart('v');
                         $arch = if ([System.Environment]::Is64BitOperatingSystem -and [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -eq [System.Runtime.InteropServices.Architecture]::Arm64) {{ "arm64" }} else {{ "x64" }};
                         $asset = $resp.assets | Where-Object {{ $_.name -like "*Setup-$arch.exe" -or $_.name -like "*Setup.exe" }} | Select-Object -First 1;
@@ -202,5 +207,24 @@ fn is_newer_version(remote: &str, current: &str) -> bool {
     };
     let r_parts = parse(remote);
     let c_parts = parse(current);
+    if r_parts.is_empty() || c_parts.is_empty() {
+        return false;
+    }
     r_parts > c_parts
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_version_comparison() {
+        assert!(is_newer_version("0.3.1", "0.3.0"));
+        assert!(is_newer_version("0.4.0", "0.3.0"));
+        assert!(is_newer_version("1.0.0", "0.3.0"));
+        assert!(!is_newer_version("0.3.0", "0.3.0"));
+        assert!(!is_newer_version("0.2.9", "0.3.0"));
+        assert!(!is_newer_version("test", "0.3.0"));
+        assert!(!is_newer_version("", "0.3.0"));
+    }
 }

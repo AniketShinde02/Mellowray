@@ -2,7 +2,7 @@
 ; Display Comfort for Windows
 
 #define MyAppName "Mellowray"
-#define MyAppVersion "0.3.0"
+#define MyAppVersion "0.3.1"
 #define MyAppPublisher "Aniket Shinde"
 #define MyAppExeName "Mellowray.exe"
 #ifndef TargetArch
