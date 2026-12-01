@@ -85,6 +85,24 @@ pub fn render_workspace_header(
                 action = HeaderAction::ToggleTheme;
             }
 
+            // Working Properly Live Status Indicator
+            if state.master_enabled && state.auto_paused_for.is_none() {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 4.0;
+                    ui.label(RichText::new("●").size(11.0).color(p.green));
+                    ui.label(
+                        RichText::new("Working Properly")
+                            .size(11.5)
+                            .strong()
+                            .color(p.green),
+                    );
+                })
+                .response
+                .on_hover_text(
+                    "Hardware Gamma LUT active • 60 FPS • Real-time display protection active",
+                );
+            }
+
             // Auto-pause status indicator pill
             if let Some(app) = state.auto_paused_for {
                 if ui

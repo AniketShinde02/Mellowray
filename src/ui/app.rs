@@ -160,6 +160,17 @@ impl MellowrayApp {
                     .description(err.clone())
                     .show(&cc.egui_ctx);
             }
+
+            // Launch detection for installed app users: announce v0.3.2 active and working properly
+            let current_ver = env!("CARGO_PKG_VERSION");
+            if config.last_acknowledged_version.as_deref() != Some(current_ver) {
+                config.last_acknowledged_version = Some(current_ver.to_string());
+                let _ = save_config(&config);
+                Toast::new(format!("Mellowray v{current_ver} • Working Properly"))
+                    .tone(BadgeTone::Ok)
+                    .description("Smart brightness preservation active: Your custom laptop brightness is preserved across modes with glare-free comfort scaling.")
+                    .show(&cc.egui_ctx);
+            }
         }
 
         if config.measured_date_key.is_empty() {

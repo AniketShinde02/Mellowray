@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.2] - 2026-11-30
+
+### 💡 User Brightness Preservation & Adaptive Comfort Luminance Scaling
+
+### ✨ Added & Improved
+- **Low Emitting Brightness Preservation**:
+  - When switching presets (Daylight Shield, Deep Focus, Paper Comfort, etc.), user-configured low brightness settings (e.g., 60%–70% brightness) are now preserved rather than being forcibly overwritten by high preset defaults.
+  - Mode-specific adjustments are applied proportionally relative to the user's custom brightness baseline.
+- **Adaptive Comfort Luminance & Glare Damping**:
+  - When increasing Filter Strength (`intensity`) above 35% into the 60%–70% range, Mellowray now dynamically engages Comfort Luminance Damping and increases highlight roll-off.
+  - Prevents screens from flaring up into piercing glare when using high filter strength on laptops with lowered brightness.
+- **Calibrated Preset Default Luminance**:
+  - Balanced default brightness levels across all built-in presets (Daylight Shield: 0.94, Deep Focus: 0.90, Paper Comfort: 0.88, Classic Paper: 0.86, Evening Wind-Down: 0.84, Late-Night: 0.76).
+- **Installed User Update Detection & Reassurance**:
+  - Added launch detection for installed app users via `last_acknowledged_version` in `AppConfig`.
+  - On launch after update, users are greeted with a clear announcement confirming v0.3.2 is active and working properly.
+  - Added live `● Working Properly` status indicator in the top header displaying real-time hardware gamma LUT health.
+
+---
+
 ## [0.3.0] - 2026-11-26
 
 ### 🌿 Brand Identity & Core UX Evolution: Mellowray

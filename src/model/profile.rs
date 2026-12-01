@@ -201,6 +201,7 @@ pub struct AppConfig {
     pub hotkeys: HotkeyConfig,
     pub measured_active_seconds_today: u64,
     pub measured_date_key: String,
+    pub last_acknowledged_version: Option<String>,
 }
 
 impl Default for AppConfig {
@@ -255,6 +256,7 @@ impl Default for AppConfig {
             hotkeys: HotkeyConfig::default(),
             measured_active_seconds_today: 0,
             measured_date_key: String::new(),
+            last_acknowledged_version: None,
         }
     }
 }

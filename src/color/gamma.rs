@@ -63,6 +63,14 @@ impl GammaRamp {
             (cfg.r_gain, cfg.g_gain, cfg.b_gain)
         };
 
+        // Adaptive Luminance & Glare Comfort:
+        // As filter strength increases above 35%, gently attenuate peak luminance and increase highlight roll-off
+        // so that higher filter strengths (e.g. 60-70%) preserve a calm, low-emission screen without harsh glare.
+        let strength_factor = ((cfg.intensity - 0.35) / 0.65).clamp(0.0, 1.0);
+        let comfort_damping = 1.0 - (0.12 * strength_factor);
+        let eff_brightness = (cfg.brightness * comfort_damping).clamp(0.20, 1.0);
+        let eff_highlight_soften = (cfg.highlight_soften + 0.08 * strength_factor).clamp(0.0, 0.25);
+
         let mut full_target = Self {
             red: [0; 256],
             green: [0; 256],
@@ -78,9 +86,9 @@ impl GammaRamp {
                 base_r,
                 cfg.gamma,
                 wp_r,
-                cfg.brightness,
+                eff_brightness,
                 cfg.black_lift,
-                cfg.highlight_soften,
+                eff_highlight_soften,
                 tint_r,
                 tint_mix,
             );
@@ -88,9 +96,9 @@ impl GammaRamp {
                 base_g,
                 cfg.gamma,
                 wp_g,
-                cfg.brightness,
+                eff_brightness,
                 cfg.black_lift,
-                cfg.highlight_soften,
+                eff_highlight_soften,
                 tint_g,
                 tint_mix,
             );
@@ -98,9 +106,9 @@ impl GammaRamp {
                 base_b,
                 cfg.gamma,
                 wp_b,
-                cfg.brightness,
+                eff_brightness,
                 cfg.black_lift,
-                cfg.highlight_soften,
+                eff_highlight_soften,
                 tint_b,
                 tint_mix,
             );
@@ -457,6 +465,39 @@ mod tests {
         assert!(ramp.is_monotonic());
         assert!(ramp.blue[255] < ramp.green[255]);
         assert!(ramp.green[255] <= ramp.red[255]);
+    }
+
+    #[test]
+    fn test_adaptive_luminance_comfort_at_high_intensity() {
+        let base_config = MonitorFilterConfig {
+            enabled: true,
+            preset_id: "daylight_shield".to_string(),
+            intensity: 0.35,
+            brightness: 0.65,
+            r_gain: 1.00,
+            g_gain: 0.93,
+            b_gain: 0.82,
+            gamma: 1.00,
+            black_lift: 0.00,
+            tint_hue: 145.0,
+            tint_strength: 0.00,
+            highlight_soften: 0.04,
+            cct: Some(5800.0),
+            duv: Some(-0.0005),
+            hardware_brightness: None,
+        };
+
+        let ramp_35 = GammaRamp::from_config(&base_config);
+
+        let mut high_intensity_config = base_config.clone();
+        high_intensity_config.intensity = 0.70;
+
+        let ramp_70 = GammaRamp::from_config(&high_intensity_config);
+
+        assert!(ramp_70.is_monotonic());
+        assert!(ramp_70.red[255] <= ramp_35.red[255]);
+        assert!(ramp_70.green[255] <= ramp_35.green[255]);
+        assert!(ramp_70.blue[255] <= ramp_35.blue[255]);
     }
 
     #[test]

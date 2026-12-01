@@ -33,13 +33,22 @@ impl PresetDef {
         target.g_gain = self.g_gain;
         target.b_gain = self.b_gain;
         target.gamma = self.gamma;
-        target.brightness = self.brightness;
         target.black_lift = self.black_lift;
         target.tint_hue = self.tint_hue;
         target.tint_strength = self.tint_strength;
         target.highlight_soften = self.highlight_soften;
         target.cct = self.cct;
         target.duv = self.duv;
+
+        // Preserve low emitting brightness:
+        // If user calibrated brightness below default (e.g. 60-70%), scale relative to preset
+        // rather than blindly resetting to 0.95-0.98.
+        if target.brightness < 0.95 && self.id != "off" {
+            let preset_factor = (self.brightness / 0.94).clamp(0.70, 1.0);
+            target.brightness = (target.brightness * preset_factor).clamp(0.35, 1.0);
+        } else {
+            target.brightness = self.brightness;
+        }
 
         if self.id == "off" {
             target.intensity = 0.0;
@@ -173,14 +182,14 @@ pub fn builtin_presets() -> Vec<PresetDef> {
             g_gain: 0.93,
             b_gain: 0.82,
             gamma: 1.00,
-            brightness: 0.98,
+            brightness: 0.94,
             black_lift: 0.00,
             tint_hue: 145.0,
             tint_strength: 0.00,
             highlight_soften: 0.04,
             cct: Some(5800.0),
             duv: Some(-0.0005),
-            preview_rgb: compute_preview_rgb(1.00, 0.93, 0.82, 0.98, 0.00, 145.0, 0.00),
+            preview_rgb: compute_preview_rgb(1.00, 0.93, 0.82, 0.94, 0.00, 145.0, 0.00),
         },
         PresetDef {
             id: "deep_focus".into(),
@@ -194,14 +203,14 @@ pub fn builtin_presets() -> Vec<PresetDef> {
             g_gain: 0.87,
             b_gain: 0.69,
             gamma: 1.02,
-            brightness: 0.95,
+            brightness: 0.90,
             black_lift: 0.00,
             tint_hue: 145.0,
             tint_strength: 0.00,
             highlight_soften: 0.08,
             cct: Some(5300.0),
             duv: Some(-0.0010),
-            preview_rgb: compute_preview_rgb(1.00, 0.87, 0.69, 0.95, 0.00, 145.0, 0.00),
+            preview_rgb: compute_preview_rgb(1.00, 0.87, 0.69, 0.90, 0.00, 145.0, 0.00),
         },
         // paper_comfort preset updated below in Mellowray v0.3 section (tightened science)
         PresetDef {
@@ -216,14 +225,14 @@ pub fn builtin_presets() -> Vec<PresetDef> {
             g_gain: 0.69,
             b_gain: 0.38,
             gamma: 1.00,
-            brightness: 0.86,
+            brightness: 0.84,
             black_lift: 0.00,
             tint_hue: 35.0,
             tint_strength: 0.00,
             highlight_soften: 0.12,
             cct: Some(4100.0),
             duv: Some(-0.0010),
-            preview_rgb: compute_preview_rgb(1.00, 0.69, 0.38, 0.86, 0.00, 35.0, 0.00),
+            preview_rgb: compute_preview_rgb(1.00, 0.69, 0.38, 0.84, 0.00, 35.0, 0.00),
         },
         PresetDef {
             id: "late_night".into(),
@@ -237,14 +246,14 @@ pub fn builtin_presets() -> Vec<PresetDef> {
             g_gain: 0.55,
             b_gain: 0.21,
             gamma: 1.00,
-            brightness: 0.78,
+            brightness: 0.76,
             black_lift: 0.00,
             tint_hue: 35.0,
             tint_strength: 0.00,
             highlight_soften: 0.14,
             cct: Some(3300.0),
             duv: Some(0.0000),
-            preview_rgb: compute_preview_rgb(1.00, 0.55, 0.21, 0.78, 0.00, 35.0, 0.00),
+            preview_rgb: compute_preview_rgb(1.00, 0.55, 0.21, 0.76, 0.00, 35.0, 0.00),
         },
         PresetDef {
             id: "mint_relief".into(),
@@ -258,14 +267,14 @@ pub fn builtin_presets() -> Vec<PresetDef> {
             g_gain: 0.98,
             b_gain: 0.82,
             gamma: 1.01,
-            brightness: 0.94,
+            brightness: 0.92,
             black_lift: 0.00,
             tint_hue: 145.0,
             tint_strength: 0.08,
             highlight_soften: 0.06,
             cct: Some(5600.0),
             duv: Some(0.0020),
-            preview_rgb: compute_preview_rgb(0.94, 0.98, 0.82, 0.94, 0.00, 145.0, 0.08),
+            preview_rgb: compute_preview_rgb(0.94, 0.98, 0.82, 0.92, 0.00, 145.0, 0.08),
         },
         // --- Mellowray v0.3 additions ---
         // Paper Comfort — tightened science: 0.18 soften, cleaner highlights
@@ -281,14 +290,14 @@ pub fn builtin_presets() -> Vec<PresetDef> {
             g_gain: 0.80,
             b_gain: 0.56,
             gamma: 0.98,
-            brightness: 0.92,
+            brightness: 0.88,
             black_lift: 0.00,
             tint_hue: 50.0,
             tint_strength: 0.00,
             highlight_soften: 0.18, // tightened from 0.16
             cct: Some(4800.0),
             duv: Some(-0.0003), // slightly warmer Duv
-            preview_rgb: compute_preview_rgb(1.00, 0.80, 0.56, 0.92, 0.00, 50.0, 0.00),
+            preview_rgb: compute_preview_rgb(1.00, 0.80, 0.56, 0.88, 0.00, 50.0, 0.00),
         },
         // Classic Paper — Kindle-like warm e-ink emulation 4600K
         PresetDef {
@@ -303,14 +312,14 @@ pub fn builtin_presets() -> Vec<PresetDef> {
             g_gain: 0.78,
             b_gain: 0.50,
             gamma: 0.97,
-            brightness: 0.90,
+            brightness: 0.86,
             black_lift: 0.005, // subtle paper floor — warms deepest blacks slightly
             tint_hue: 40.0,    // warm amber-paper hue
             tint_strength: 0.03,
             highlight_soften: 0.20, // maximum comfortable compression
             cct: Some(4600.0),
             duv: Some(0.0030), // positive Duv for warm yellowish tint (Kindle feel)
-            preview_rgb: compute_preview_rgb(0.98, 0.78, 0.50, 0.90, 0.005, 40.0, 0.03),
+            preview_rgb: compute_preview_rgb(0.98, 0.78, 0.50, 0.86, 0.005, 40.0, 0.03),
         },
     ]
 }
